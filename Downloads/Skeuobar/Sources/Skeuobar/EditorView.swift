@@ -145,7 +145,7 @@ struct EditorView: View {
     @ViewBuilder
     private var detail: some View {
         if ui.selection == .general {
-            GeneralPage(store: store)
+            GeneralPage(store: store, updater: Updater.shared)
         } else {
             ThemePage(store: store)
         }
@@ -157,6 +157,7 @@ struct EditorView: View {
 @MainActor
 struct GeneralPage: View {
     @ObservedObject var store: ThemeStore
+    @ObservedObject var updater: Updater
 
     var body: some View {
         Form {
@@ -187,13 +188,37 @@ struct GeneralPage: View {
             }
 
             Section {
-                LabeledContent(L("Version"), value: AppInfo.version)
+                LabeledContent {
+                    if case .available = updater.state {
+                        Button(L("Show Update")) { updater.openDownload() }
+                    } else {
+                        Button(L("Check Now")) { updater.check() }
+                            .disabled(updater.state == .checking)
+                    }
+                } label: {
+                    Text(L("Version %@", AppInfo.version))
+                    if let status = updateStatus { Text(status) }
+                }
+                Toggle(L("Check for updates automatically"), isOn: $store.s.checksForUpdates)
+            }
+
+            Section {
                 LabeledContent(L("Created by"), value: AppInfo.author)
                 Link(L("Source code on GitHub"), destination: AppInfo.repository)
             }
         }
         .formStyle(.grouped)
         .navigationTitle(L("General"))
+    }
+
+    private var updateStatus: String? {
+        switch updater.state {
+        case .idle: return nil
+        case .checking: return L("Checking…")
+        case .upToDate: return L("Up to date")
+        case .failed: return L("Couldn’t check for updates.")
+        case .available(let version): return L("Version %@ is available.", version)
+        }
     }
 
     /// Keeps an icon from an older version selectable.

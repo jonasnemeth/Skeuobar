@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 APP="Skeuobar.app"
 EXE="$APP/Contents/MacOS/Skeuobar"
 RES="$APP/Contents/Resources"

@@ -21,6 +21,7 @@ struct Settings: Codable {
     var autoContrast = true
     /// Applies to every theme.
     var translucent = false
+    var checksForUpdates = false
     /// Name of the SF Symbol in the menu bar.
     var symbol = Settings.symbols[0]
 
@@ -43,6 +44,8 @@ extension Settings {
         customs = try c.decodeIfPresent([Theme].self, forKey: .customs) ?? customs
         autoContrast = try c.decodeIfPresent(Bool.self, forKey: .autoContrast) ?? autoContrast
         translucent = try c.decodeIfPresent(Bool.self, forKey: .translucent) ?? translucent
+        checksForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checksForUpdates)
+            ?? checksForUpdates
         symbol = try c.decodeIfPresent(String.self, forKey: .symbol) ?? symbol
     }
 }

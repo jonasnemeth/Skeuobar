@@ -14,6 +14,7 @@ final class PanelState: ObservableObject {
 struct PanelView: View {
     @ObservedObject var store: ThemeStore
     @ObservedObject var state: PanelState
+    @ObservedObject var updater: Updater
     var openSettings: () -> Void
     var quit: () -> Void
 
@@ -24,6 +25,9 @@ struct PanelView: View {
             option(L("Translucent menu bar"), symbol: "circle.lefthalf.filled",
                    isOn: $store.s.translucent)
             separator
+            if case .available(let version) = updater.state {
+                command(L("Update to %@…", version)) { updater.openDownload() }
+            }
             command(L("Skeuobar Settings…"), action: openSettings)
             command(L("Quit"), action: quit)
         }

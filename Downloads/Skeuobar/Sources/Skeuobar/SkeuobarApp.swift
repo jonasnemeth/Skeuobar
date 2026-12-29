@@ -52,6 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             })
         }
 
+        if store.s.checksForUpdates { Updater.shared.checkIfDue() }
+
         NotificationCenter.default.addObserver(
             self, selector: #selector(environmentChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -73,6 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc private func environmentChanged() {
+        if store.s.checksForUpdates { Updater.shared.checkIfDue() }
         updateAppearance()
         overlays.refresh(store)
     }
@@ -110,7 +113,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func makePanel() -> GlassPanel {
-        let view = PanelView(store: store, state: PanelState(), openSettings: { [weak self] in
+        let view = PanelView(store: store, state: PanelState(), updater: Updater.shared,
+                             openSettings: { [weak self] in
             self?.panel?.dismiss()
             self?.openEditor()
         }, quit: {
